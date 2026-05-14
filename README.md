@@ -68,10 +68,13 @@ committed). Full configuration reference is in [SETUP.md](SETUP.md).
 
 1. Download the latest `KofiDiscordBridge.exe` from the
    [Releases page](https://github.com/DeandlDernai/Kofi-Discord-Bridge/releases).
-2. Create an `appsettings.local.json` next to the EXE with your Discord
+2. Optional but recommended: verify the download against the `.sha256`
+   checksum file published alongside it -
+   `Get-FileHash KofiDiscordBridge.exe -Algorithm SHA256` should match.
+3. Create an `appsettings.local.json` next to the EXE with your Discord
    webhook URL, Ko-fi verification token and a secret listen path.
-3. Put an HTTPS reverse-proxy in front of it (Ko-fi requires HTTPS).
-4. Run the EXE and set the webhook URL in Ko-fi -> Settings -> API.
+4. Put an HTTPS reverse-proxy in front of it (Ko-fi requires HTTPS).
+5. Run the EXE and set the webhook URL in Ko-fi -> Settings -> API.
 
 The full walkthrough - configuration reference, HTTPS options, process
 supervision and IP-banning integration - is in **[SETUP.md](SETUP.md)**.

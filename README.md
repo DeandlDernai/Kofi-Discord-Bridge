@@ -5,6 +5,12 @@ webhooks to a [Discord](https://discord.com) channel - **anonymously by default*
 
 Built in .NET 9, single-file Windows executable, no third-party SaaS in the middle.
 
+## Status
+
+**Early access.** This is young software - the v1.0.x line is the first
+public release series. It runs in production on my own server, but expect
+rough edges.
+
 ## Why?
 
 Ko-fi sends webhooks in `application/x-www-form-urlencoded` format with a JSON

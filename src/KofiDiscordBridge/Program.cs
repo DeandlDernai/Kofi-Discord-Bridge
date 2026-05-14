@@ -63,7 +63,8 @@ internal static class Program
         // BindHost-Normalisierung: HttpListener-Prefix erwartet "+" für alle Interfaces.
         string bindHost = string.IsNullOrWhiteSpace(_config.BindHost) ? "127.0.0.1" : _config.BindHost.Trim();
         if (bindHost == "*" || bindHost == "0.0.0.0") bindHost = "+";
-        Logger.Info($"Kofi-Discord-Bridge startet auf {bindHost}:{_config.ListenPort}, Pfad {_config.ListenPath}");
+        string version = GetVersion();
+        Logger.Info($"Kofi-Discord-Bridge v{version} startet auf {bindHost}:{_config.ListenPort}, Pfad {_config.ListenPath}");
         if (!string.IsNullOrWhiteSpace(_config.SecurityLogFile))
             Logger.Info($"Security-Log aktiv: {_config.SecurityLogFile}");
 
@@ -85,7 +86,7 @@ internal static class Program
         }
 
         Logger.Info("Listener läuft. Drücke Ctrl+C zum Beenden.");
-        Alerter.Startup(GetVersion(), bindHost, _config.ListenPort);
+        Alerter.Startup(version, bindHost, _config.ListenPort);
 
         // Graceful shutdown bei Ctrl+C ODER Windows-Shutdown/Logoff (Hidden-Mode).
         // ProcessExit feuert bei "ordentlichen" Signalen, nicht bei Stop-Process -Force.

@@ -157,10 +157,16 @@ internal static class Program
             }
 
             // Rate-Limit gilt auch für Wrong-Methods/Wrong-Paths, damit Brute-Scanner
-            // nicht hunderte 404 abgreifen können.
-            if (!_rateLimiter.Allow(clientIp))
+            // nicht hunderte 404 abgreifen können. Geblockte Requests werden nur einmal
+            // pro IP/Zeitfenster geloggt - sonst flutet ein Scanner das security.log.
+            var rl = _rateLimiter.Allow(clientIp);
+            if (!rl.Allowed)
             {
-                SecurityLogger.Log(SecurityEvent.RATE_LIMIT, clientIp?.ToString());
+                if (rl.ShouldLog)
+                {
+                    SecurityLogger.Log(SecurityEvent.RATE_LIMIT, clientIp?.ToString(),
+                        $"{rl.BlockedCount} blocked in window");
+                }
                 await RespondAsync(ctx, 429, "Too Many Requests").ConfigureAwait(false);
                 return;
             }

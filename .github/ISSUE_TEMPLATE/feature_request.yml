@@ -1,0 +1,36 @@
+name: Feature Request / Question
+description: Suggest an idea or ask a question about the bridge
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For ideas, questions or anything that isn't a bug.
+
+        Heads up: this is a small early-access project maintained in spare
+        time - see the README "Maintenance" section. No promises on if or when
+        something gets implemented, but well-described ideas are welcome.
+
+  - type: textarea
+    id: request
+    attributes:
+      label: What would you like, or what is your question?
+      placeholder: It would be useful if the bridge could also forward shop orders...
+    validations:
+      required: true
+
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Why? What is the use case?
+      description: What problem does this solve for you?
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Additional context, examples, references.
+    validations:
+      required: false

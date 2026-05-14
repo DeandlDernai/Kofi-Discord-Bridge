@@ -1,0 +1,91 @@
+name: Bug Report
+description: Report something that isn't working as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a report. The more concrete you are,
+        the better the chance the bug actually gets fixed.
+
+        **Before you post:** never paste secrets - no Discord webhook URLs, no
+        Ko-fi verification tokens, no full `appsettings.local.json`. Redact them.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the actual behaviour you observed.
+      placeholder: The bridge returned 500 when Ko-fi sent a subscription webhook...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: The donation should have appeared in the Discord channel.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can someone else trigger this? Be as exact as you can.
+      placeholder: |
+        1. Configure the bridge with ShowAmount=true
+        2. Send a webhook with ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Bridge version
+      description: Shown in the startup line of kofibridge.log, or in the EXE file properties.
+      placeholder: "1.0.4"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: reverse-proxy
+    attributes:
+      label: Reverse proxy / HTTPS terminator in front of the bridge
+      options:
+        - IIS (ARR / URL Rewrite)
+        - Nginx
+        - Caddy
+        - Cloudflare Tunnel
+        - Other
+        - None (bridge directly exposed)
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows version
+      placeholder: Windows Server 2025 / Windows 11 / ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log excerpts
+      description: |
+        Lines from kofibridge.log or security.log around the time of the problem.
+        REDACT any secrets first.
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Additional context, screenshots, ideas about the cause.
+    validations:
+      required: false

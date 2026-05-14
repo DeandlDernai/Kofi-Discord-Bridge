@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace KofiDiscordBridge;
@@ -22,8 +23,21 @@ public sealed class KofiPayload
     [JsonPropertyName("type")]
     public string? Type { get; set; }
 
+    // Ko-fi sendet is_public mal als JSON-Boolean, mal als String ("true"/"false").
+    // Deshalb als JsonElement einlesen und kontrolliert auswerten - siehe IsPublic.
     [JsonPropertyName("is_public")]
-    public bool IsPublic { get; set; }
+    public JsonElement IsPublicRaw { get; set; }
+
+    // Datenschutz-Default: nur true wenn Ko-fi EXPLIZIT true sagt (Bool oder String).
+    // Alles andere - false, fehlend, kaputt, unerwarteter Typ - gilt als "nicht oeffentlich"
+    // und wird NICHT weitergeleitet.
+    [JsonIgnore]
+    public bool IsPublic => IsPublicRaw.ValueKind switch
+    {
+        JsonValueKind.True => true,
+        JsonValueKind.String => string.Equals(IsPublicRaw.GetString(), "true", StringComparison.OrdinalIgnoreCase),
+        _ => false
+    };
 
     // Anzeigename - beim Bauen der Discord-Nachricht absichtlich ignoriert (Datenschutz-First).
     [JsonPropertyName("from_name")]

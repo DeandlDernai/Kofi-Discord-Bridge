@@ -14,7 +14,7 @@ namespace KofiDiscordBridge;
 internal static class Program
 {
     private static BridgeConfig _config = null!;
-    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(5) };
     // Im Reverse-Proxy-Setup hilft das wenig (Client-IP = Proxy-IP, ausser XFF-Auswertung).
     // Im Direct-Setup gegen Skript-Kiddies sinnvoll. IIS hat ergänzend Dynamic IP Restrictions.
     private static readonly RateLimiter _rateLimiter = new(maxRequests: 10, window: TimeSpan.FromMinutes(1));
@@ -85,7 +85,7 @@ internal static class Program
             return 3;
         }
 
-        Logger.Info("Listener läuft. Drücke Ctrl+C zum Beenden.");
+        Logger.Info("Listener läuft. Beenden: Ctrl+C (im Vordergrund) oder Stop-Process / Shutdown (Hidden-Mode).");
         Alerter.Startup(version, bindHost, _config.ListenPort);
 
         // Graceful shutdown bei Ctrl+C ODER Windows-Shutdown/Logoff (Hidden-Mode).
@@ -134,6 +134,9 @@ internal static class Program
         return 0;
     }
 
+    // Ko-fi-Payloads sind ~1-2 KB. Alles ueber 64 KB ist kein echter Webhook.
+    private const long MaxBodyBytes = 64 * 1024;
+
     private static async Task HandleRequestAsync(HttpListenerContext ctx)
     {
         try
@@ -143,7 +146,17 @@ internal static class Program
                 ctx.Request.RemoteEndPoint?.Address,
                 ctx.Request.Headers["X-Forwarded-For"]);
 
-            // Rate-Limit gilt auch für Healthchecks/Wrong-Methods, damit Brute-Scanner
+            // Health-Endpoint haengt am geheimen ListenPath (<ListenPath>/health),
+            // damit ihn nur jemand erreicht der den Pfad kennt. Kein Rate-Limit:
+            // wer den geheimen Pfad kennt, ist im Vertrauenskreis.
+            string healthPath = _config.ListenPath.TrimEnd('/') + "/health";
+            if (ctx.Request.HttpMethod == "GET" && path.Equals(healthPath, StringComparison.OrdinalIgnoreCase))
+            {
+                await RespondAsync(ctx, 200, "ok").ConfigureAwait(false);
+                return;
+            }
+
+            // Rate-Limit gilt auch für Wrong-Methods/Wrong-Paths, damit Brute-Scanner
             // nicht hunderte 404 abgreifen können.
             if (!_rateLimiter.Allow(clientIp))
             {
@@ -152,16 +165,19 @@ internal static class Program
                 return;
             }
 
-            if (ctx.Request.HttpMethod == "GET" && path.Equals("/health", StringComparison.OrdinalIgnoreCase))
-            {
-                await RespondAsync(ctx, 200, "ok").ConfigureAwait(false);
-                return;
-            }
-
             if (ctx.Request.HttpMethod != "POST" || !path.Equals(_config.ListenPath, StringComparison.OrdinalIgnoreCase))
             {
                 SecurityLogger.Log(SecurityEvent.UNKNOWN_PATH, clientIp?.ToString(), $"{ctx.Request.HttpMethod} {path}");
                 await RespondAsync(ctx, 404, "Not Found").ConfigureAwait(false);
+                return;
+            }
+
+            // Body-Groesse begrenzen bevor wir lesen (DoS-Schutz, greift auch im
+            // Direct-Setup ohne IIS davor). Ko-fi sendet immer mit Content-Length.
+            if (ctx.Request.ContentLength64 > MaxBodyBytes)
+            {
+                SecurityLogger.Log(SecurityEvent.BAD_BODY, clientIp?.ToString(), $"body too large ({ctx.Request.ContentLength64} bytes)");
+                await RespondAsync(ctx, 413, "Payload Too Large").ConfigureAwait(false);
                 return;
             }
 
@@ -251,13 +267,20 @@ internal static class Program
         string message = "";
         if (_config.ShowMessage && !string.IsNullOrWhiteSpace(p.Message))
         {
-            string trimmed = p.Message.Trim();
-            // Defensive Längenbegrenzung gegen Channel-Spam.
-            if (trimmed.Length > 500) trimmed = trimmed.Substring(0, 500) + "...";
-            message = $"\n> \"{trimmed}\"";
+            message = "\n> \"" + SanitizeDonorMessage(p.Message) + "\"";
         }
 
         return template.Replace("{amount}", amount).Replace("{message}", message);
+    }
+
+    // Spender-Nachricht ist Fremd-Input fuer einen Discord-Webhook: Newlines raus
+    // (Blockquote-Ausbruch), @everyone/@here neutralisieren, auf 500 Zeichen kuerzen.
+    internal static string SanitizeDonorMessage(string raw)
+    {
+        string s = raw.Trim();
+        if (s.Length > 500) s = s.Substring(0, 500) + "...";
+        s = s.Replace('\r', ' ').Replace('\n', ' ');
+        return s.Replace("@everyone", "@​everyone").Replace("@here", "@​here");
     }
 
     private static async Task<bool> SendToDiscordAsync(string content)

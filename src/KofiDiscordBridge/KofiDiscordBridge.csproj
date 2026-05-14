@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KofiDiscordBridge</RootNamespace>
     <AssemblyName>KofiDiscordBridge</AssemblyName>
-    <Version>1.0.2</Version>
+    <Version>1.0.3</Version>
     <AssemblyTitle>Kofi-Discord-Bridge</AssemblyTitle>
     <Product>Kofi-Discord-Bridge</Product>
     <Company>DeandlDernai</Company>

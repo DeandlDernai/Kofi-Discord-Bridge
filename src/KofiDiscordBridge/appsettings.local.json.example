@@ -1,0 +1,10 @@
+{
+  "//": "Optionale Overlay-Datei fuer lokale/geheime Werte. Kopiere zu 'appsettings.local.json' (in .gitignore) und ueberschreibe nur die Felder die du brauchst. Felder die hier fehlen, bleiben auf den Werten aus appsettings.json.",
+  "Bridge": {
+    "BindHost": "+",
+    "ListenPort": 47823,
+    "ListenPath": "/kofi-3f8a92b1-webhook",
+    "DiscordWebhookUrl": "https://discord.com/api/webhooks/...",
+    "KofiVerificationToken": "<dein Ko-fi Verification Token>"
+  }
+}

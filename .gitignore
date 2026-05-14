@@ -1,0 +1,31 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Build artifacts
+publish/
+*.pdb
+
+# Logs (lokal beim Test entstehen die)
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Sensitive: lokale appsettings mit echter Discord-URL
+# Die Standard-appsettings.json ohne URL bleibt im Repo.
+appsettings.local.json
+appsettings.production.json
+
+# Interne Arbeitsdoku - nicht im oeffentlichen Repo
+# (Projekt-Kontext fuer Claude-Sessions, verweist auf privates Infra-Repo)
+CLAUDE.md

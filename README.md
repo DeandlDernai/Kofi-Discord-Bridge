@@ -71,6 +71,8 @@ committed). Full configuration reference is in [SETUP.md](SETUP.md).
 2. Optional but recommended: verify the download against the `.sha256`
    checksum file published alongside it -
    `Get-FileHash KofiDiscordBridge.exe -Algorithm SHA256` should match.
+   The comparison is case-insensitive (some tools show the hash in
+   lowercase, PowerShell uses uppercase - that's the same value).
 3. Create an `appsettings.local.json` next to the EXE with your Discord
    webhook URL, Ko-fi verification token and a secret listen path.
 4. Put an HTTPS reverse-proxy in front of it (Ko-fi requires HTTPS).

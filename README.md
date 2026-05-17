@@ -118,11 +118,6 @@ your own needs, please do - it's MIT-licensed for exactly that reason.
 
 MIT - see [LICENSE](LICENSE).
 
-## Acknowledgements
-
-Originally built for my own server's tooling, but works for any Ko-fi creator
-who wants anonymous Discord notifications.
-
 ---
 
 <div align="center">

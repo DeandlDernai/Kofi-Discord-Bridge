@@ -29,7 +29,21 @@ public sealed class BridgeConfig
     // Notausschalter gegen Endlos-Crash-Loops: bei >N Crashes/h beendet sich die Bridge.
     public int AlertCrashHardKillThreshold { get; init; } = 50;
 
+    // Master-Schalter fuer alle Security-Alerts. Wenn false -> kein Discord-Alert,
+    // egal welche Per-Event-Flags gesetzt sind. security.log bleibt unveraendert
+    // (IPBan greift weiter).
     public bool AlertOnSecurityEvent { get; init; } = true;
+
+    // Per-Event-Toggles - nur relevant wenn AlertOnSecurityEvent=true.
+    // Defaults: echte Angriffe an (FailedToken, BadBody), Noise aus (RateLimit,
+    // UnknownPath). UnknownPath ist 99% Internet-Scanner-Hintergrundstrahlung
+    // (/.env, /.git/HEAD, /robots.txt) und stoert nur. Wer den Trafficstrom
+    // mitlesen will, holt sich die Events aus security.log.
+    public bool AlertOnFailedToken { get; init; } = true;
+    public bool AlertOnBadBody { get; init; } = true;
+    public bool AlertOnRateLimit { get; init; } = false;
+    public bool AlertOnUnknownPath { get; init; } = false;
+
     public int SecurityAlertBurstThreshold { get; init; } = 5;
     public int SecurityAlertBurstWindowSeconds { get; init; } = 60;
 
@@ -77,6 +91,10 @@ public sealed class BridgeConfig
                 AlertCrashRatePerHour = GetInt(bridge, localBridge, "AlertCrashRatePerHour", 10),
                 AlertCrashHardKillThreshold = GetInt(bridge, localBridge, "AlertCrashHardKillThreshold", 50),
                 AlertOnSecurityEvent = GetBool(bridge, localBridge, "AlertOnSecurityEvent", true),
+                AlertOnFailedToken = GetBool(bridge, localBridge, "AlertOnFailedToken", true),
+                AlertOnBadBody = GetBool(bridge, localBridge, "AlertOnBadBody", true),
+                AlertOnRateLimit = GetBool(bridge, localBridge, "AlertOnRateLimit", false),
+                AlertOnUnknownPath = GetBool(bridge, localBridge, "AlertOnUnknownPath", false),
                 SecurityAlertBurstThreshold = GetInt(bridge, localBridge, "SecurityAlertBurstThreshold", 5),
                 SecurityAlertBurstWindowSeconds = GetInt(bridge, localBridge, "SecurityAlertBurstWindowSeconds", 60)
             };

@@ -43,7 +43,7 @@ internal static class Program
         var securityGate = new SecurityAlertGate(
             _config.SecurityAlertBurstThreshold,
             TimeSpan.FromSeconds(_config.SecurityAlertBurstWindowSeconds));
-        SecurityLogger.EnableAlerts(securityGate, _config.AlertOnSecurityEvent);
+        SecurityLogger.EnableAlerts(securityGate, _config.AlertOnSecurityEvent, _config);
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {

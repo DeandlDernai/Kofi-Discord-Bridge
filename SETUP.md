@@ -107,7 +107,11 @@ yourself.
 | `AlertOnDiscordFail` | `true` | Send a notification when the donor webhook is unreachable. |
 | `AlertCrashRatePerHour` | `10` | Cap on crash/send-fail alerts per rolling hour. Beyond that the log file still records everything but Discord gets quiet. |
 | `AlertCrashHardKillThreshold` | `50` | Loop-breaker: if more than this many crashes happen in one hour, the bridge exits (code 99) so a watchdog can restart it cleanly. |
-| `AlertOnSecurityEvent` | `true` | Send alerts for security events (failed tokens, unknown paths, rate-limit hits, bad bodies). |
+| `AlertOnSecurityEvent` | `true` | Master switch for security event Discord alerts. `false` = no alerts at all (security.log still records everything for IPBan). |
+| `AlertOnFailedToken` | `true` | Discord alert on wrong Ko-fi verification token (real attack indicator). _(since v1.0.6)_ |
+| `AlertOnBadBody` | `true` | Discord alert on malformed/oversized request body (real attack indicator). _(since v1.0.6)_ |
+| `AlertOnRateLimit` | `false` | Discord alert when rate limit is hit. Default off - more diagnostic than attack. _(since v1.0.6)_ |
+| `AlertOnUnknownPath` | `false` | Discord alert on unknown URL path (e.g. `/.env`, `/.git/HEAD` scanner probes). Default off - this is Internet background noise, not actionable. _(since v1.0.6)_ |
 | `SecurityAlertBurstThreshold` | `5` | After this many security events within the burst window, alerts are silenced for the rest of the day. The log file keeps recording. |
 | `SecurityAlertBurstWindowSeconds` | `60` | Burst-detection window in seconds. |
 

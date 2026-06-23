@@ -14,6 +14,9 @@ internal static class SecurityLogger
     private static readonly object _lock = new();
     private static SecurityAlertGate? _gate;
     private static bool _alertEnabled;
+    // Per-Event-Map. Default: alle aus, wird in EnableAlerts gesetzt.
+    // Wenn Master-Schalter (_alertEnabled) aus, sind diese Flags egal.
+    private static Dictionary<SecurityEvent, bool> _alertByEvent = new();
 
     public static void Init(string? logFile)
     {
@@ -28,10 +31,17 @@ internal static class SecurityLogger
         _currentDay = DateOnly.FromDateTime(DateTime.Now);
     }
 
-    public static void EnableAlerts(SecurityAlertGate gate, bool enabled)
+    public static void EnableAlerts(SecurityAlertGate gate, bool enabled, BridgeConfig cfg)
     {
         _gate = gate;
         _alertEnabled = enabled && Alerter.IsConfigured;
+        _alertByEvent = new Dictionary<SecurityEvent, bool>
+        {
+            [SecurityEvent.FAILED_TOKEN] = cfg.AlertOnFailedToken,
+            [SecurityEvent.BAD_BODY] = cfg.AlertOnBadBody,
+            [SecurityEvent.RATE_LIMIT] = cfg.AlertOnRateLimit,
+            [SecurityEvent.UNKNOWN_PATH] = cfg.AlertOnUnknownPath,
+        };
     }
 
     public static SecurityAlertGate? Gate => _gate;
@@ -61,6 +71,11 @@ internal static class SecurityLogger
         }
 
         if (!_alertEnabled || _gate == null) return;
+        // Per-Event-Filter: User kann pro Event-Typ entscheiden ob ein Discord-Alert
+        // raus geht. Default: FailedToken+BadBody=an (echte Angriffe), RateLimit+
+        // UnknownPath=aus (Internet-Scanner-Hintergrundstrahlung wie /.env-Probes).
+        // security.log schreibt weiter ALLES - IPBan greift unabhaengig davon.
+        if (_alertByEvent.TryGetValue(ev, out bool eventAlertEnabled) && !eventAlertEnabled) return;
         var decision = _gate.Evaluate(ev.ToString(), ip);
         switch (decision)
         {
